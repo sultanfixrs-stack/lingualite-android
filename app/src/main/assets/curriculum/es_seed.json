@@ -1,0 +1,14 @@
+﻿{
+  "language": "es",
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Class 1: Basics & Greetings",
+      "lessons": [
+        {"id": "l1", "type": "VOCAB_GRID", "title": "Alphabet & Sounds", "unlocked": true},
+        {"id": "l2", "type": "QUIZ_SOUND", "title": "Sound Quiz", "unlocked": true},
+        {"id": "l3", "type": "SRS_REVIEW", "title": "60s Quick Review", "unlocked": true}
+      ]
+    }
+  ]
+}
