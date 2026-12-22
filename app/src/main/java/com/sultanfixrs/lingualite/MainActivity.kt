@@ -1,4 +1,4 @@
-﻿package com.sultanfixrs.lingualite
+package com.sultanfixrs.lingualite
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -46,7 +46,7 @@ import com.sultanfixrs.lingualite.data.SubscriptionPlan
 import com.sultanfixrs.lingualite.data.local.LinguaDatabase
 import com.sultanfixrs.lingualite.data.local.SrsCardEntity
 import com.sultanfixrs.lingualite.data.local.SrsRepository
-import com.sultanfixrs.lingualite.ui.theme.LinguaLiteTheme
+import com.sultanfixrs.lingualite.ui.theme.LinguaTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         billingManager = BillingManager(this)
 
         setContent {
-            LinguaLiteTheme {
+            LinguaTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     LinguaLiteHomeScreen(
                         activity = this,
@@ -234,12 +234,12 @@ private fun LinguaLiteHomeScreen(
                     isSubscriber = isSubscriber,
                     onSelectPlan = { plan ->
                         scope.launch {
-                            if (!productDetails.containsKey(plan.productId)) {
+                            if (!productDetails.containsKey(plan.sku)) {
                                 billingManager.querySubscriptions()
                             }
                             billingManager.launchSubscriptionFlow(
                                 activity = activity,
-                                productId = plan.productId
+                                productId = plan.sku
                             ) {
                                 showPaywall = false
                             }
@@ -312,7 +312,7 @@ private fun FlexiblePaywallSheet(
         )
 
         plans.forEach { plan ->
-            val displayPrice = livePrices[plan.productId] ?: plan.priceHint
+            val displayPrice = livePrices[plan.sku] ?: plan.priceHint
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
@@ -321,8 +321,8 @@ private fun FlexiblePaywallSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(plan.title, fontWeight = FontWeight.SemiBold)
-                        Text("$displayPrice • ${plan.cadence}", style = MaterialTheme.typography.bodySmall)
+                        Text(plan.label, fontWeight = FontWeight.SemiBold)
+                        Text("$displayPrice • ${plan.badge}", style = MaterialTheme.typography.bodySmall)
                     }
                     Button(onClick = { onSelectPlan(plan) }) {
                         Text(if (isSubscriber) "Kelola" else "Pilih")
