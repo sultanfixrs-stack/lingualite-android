@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val db = LinguaDatabase.getInstance(applicationContext)
-        repository = SrsRepository(db.srsCardDao())
+        repository = SrsRepository(db.srsCardDao(), applicationContext)
         billingManager = BillingManager(this)
 
         setContent {
@@ -337,3 +337,4 @@ private fun FlexiblePaywallSheet(
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
+
