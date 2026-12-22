@@ -1,4 +1,4 @@
-﻿package com.sultanfixrs.lingualite.billing
+package com.sultanfixrs.lingualite.billing
 
 import android.app.Activity
 import android.content.Context
