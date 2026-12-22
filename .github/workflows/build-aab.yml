@@ -23,17 +23,29 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: "16.0"
-          accept-android-sdk-licenses: true
-
-      - name: Force accept all Android SDK licenses (including TV/XR)
+      - name: Configure preinstalled Android SDK & accept licenses
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
+          set -e
           set -o pipefail
-          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          mkdir -p "$SDK_DIR/licenses"
-          yes | sdkmanager --sdk_root="$SDK_DIR" --licenses > /dev/null || true
+          SDKMANAGER=""
+          for candidate in \
+            "/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager" \
+            "/usr/local/lib/android/sdk/cmdline-tools/tools/bin/sdkmanager" \
+            "$(command -v sdkmanager || true)"
+          do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          mkdir -p "$ANDROID_SDK_ROOT/licenses"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null || true
+          fi
 
       - name: Setup Gradle Wrapper if missing
         run: |
@@ -51,6 +63,8 @@ jobs:
       - name: Build signed bundle
         env:
           GRADLE_OPTS: "-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dorg.gradle.jvmargs=-Xmx4096m"
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
