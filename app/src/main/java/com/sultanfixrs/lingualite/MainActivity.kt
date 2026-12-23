@@ -1,6 +1,7 @@
 package com.sultanfixrs.lingualite
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -98,6 +100,21 @@ private fun LinguaLiteHomeScreen(
     val isSubscriber by billingManager.isSubscriber.collectAsState()
     val productDetails by billingManager.productDetails.collectAsState()
     val billingError by billingManager.lastError.collectAsState()
+    val billingMessage by billingManager.lastMessage.collectAsState()
+    val isBillingLoading by billingManager.isLoading.collectAsState()
+
+    LaunchedEffect(billingError) {
+        billingError?.let { msg ->
+            Toast.makeText(activity, msg, Toast.LENGTH_LONG).show()
+            billingManager.clearError()
+        }
+    }
+    LaunchedEffect(billingMessage) {
+        billingMessage?.let { msg ->
+            Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
+            billingManager.clearMessage()
+        }
+    }
 
     var showPaywall by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf("srs") }
@@ -245,11 +262,14 @@ private fun LinguaLiteHomeScreen(
                             }
                         }
                     },
+                    isLoading = isBillingLoading,
                     onRestore = {
                         scope.launch {
                             billingManager.connectAndRefresh()
+                            billingManager.refreshPurchases(showEmptyMessage = true)
                         }
-                    }
+                    },
+                    onDismiss = { showPaywall = false }
                 )
             }
         }
@@ -297,7 +317,9 @@ private fun FlexiblePaywallSheet(
     livePrices: Map<String, String?>,
     isSubscriber: Boolean,
     onSelectPlan: (SubscriptionPlan) -> Unit,
-    onRestore: () -> Unit
+    isLoading: Boolean = false,
+    onRestore: () -> Unit,
+    onDismiss: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -324,15 +346,18 @@ private fun FlexiblePaywallSheet(
                         Text(plan.label, fontWeight = FontWeight.SemiBold)
                         Text("$displayPrice • ${plan.badge}", style = MaterialTheme.typography.bodySmall)
                     }
-                    Button(onClick = { onSelectPlan(plan) }) {
+                    Button(onClick = { onSelectPlan(plan) }, enabled = !isLoading) {
                         Text(if (isSubscriber) "Kelola" else "Pilih")
                     }
                 }
             }
         }
 
-        OutlinedButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) {
-            Text("Pulihkan Pembelian (Restore)")
+        OutlinedButton(onClick = onRestore, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) {
+            Text(if (isLoading) "Memeriksa..." else "Pulihkan Pembelian (Restore)")
+        }
+        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+            Text("Tutup / Lanjut Mode Gratis")
         }
         Spacer(modifier = Modifier.height(16.dp))
     }
