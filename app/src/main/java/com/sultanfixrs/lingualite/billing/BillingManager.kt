@@ -27,8 +27,8 @@ class BillingManager(
     private val _isSubscriber = MutableStateFlow(false)
     val isSubscriber: StateFlow<Boolean> = _isSubscriber.asStateFlow()
 
-    private val _productDetails = MutableStateFlow>(emptyMap())
-    val productDetails: StateFlow> = _productDetails.asStateFlow()
+    private val _productDetails = MutableStateFlow<Map<String, ProductDetails>>(emptyMap())
+    val productDetails: StateFlow<Map<String, ProductDetails>> = _productDetails.asStateFlow()
 
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
