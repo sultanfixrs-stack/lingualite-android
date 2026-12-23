@@ -194,6 +194,15 @@ private fun LinguaLiteHomeScreen(
                             Text("Semua kartu jatuh tempo selesai", fontWeight = FontWeight.SemiBold)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text("Kembali lagi sesuai jadwal SM-2 Lite untuk menjaga retensi.")
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { selectedTab = "status" }) {
+                                    Text("Cek Status & Akses")
+                                }
+                                Button(onClick = { showPaywall = true }) {
+                                    Text("Lihat Paket Lite")
+                                }
+                            }
                         }
                     }
                 } else {
